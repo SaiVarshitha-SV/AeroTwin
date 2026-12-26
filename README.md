@@ -4,7 +4,7 @@
 
 AeroTwin is a project to investigate Physics-Informed Neural Networks (PINNs) for modeling aerodynamic flow. PINNs combine data-driven learning with governing physical equations, offering a way to explore flow fields when measurements or conventional simulation data are limited.
 
-This repository is currently at the project-initialization stage. It establishes the project structure and research direction; it does not yet contain a neural network, dataset, or experimental results.
+This repository explores Physics-Informed Neural Networks (PINNs) for 2D incompressible airflow around a circular cylinder. The current phase collects and inspects the cylinder-wake benchmark data used in the original PINNs research. It does not contain a trained neural network or experimental results.
 
 ## Problem Statement
 
@@ -20,7 +20,7 @@ Aerodynamic flow is governed by nonlinear conservation laws, including the Navie
 
 ## Project Scope
 
-The planned work focuses on a bounded aerodynamic flow problem suitable for a PINN study. The exact geometry, flow regime, boundary conditions, reference data, and evaluation measures will be defined before model implementation. The project will not claim general-purpose replacement of CFD solvers. No dataset has been selected or downloaded, and no model or results are present at initialization.
+The planned work focuses on 2D incompressible flow around a circular cylinder. The selected benchmark provides reference flow data for the cylinder wake; subsequent model work must still document its governing equations, boundary conditions, assumptions, and evaluation measures. The project will not claim general-purpose replacement of CFD solvers. No PINN model or results are present.
 
 ## Proposed Methodology
 
@@ -32,6 +32,20 @@ The planned work focuses on a bounded aerodynamic flow problem suitable for a PI
 6. Record findings, limitations, and reproducible steps in the project documentation.
 
 These are planned steps, not completed experiments.
+
+## Dataset Download and Inspection
+
+The project uses the cylinder-wake benchmark file from the original [PINNs research repository](https://raw.githubusercontent.com/maziarraissi/PINNs/master/main/Data/cylinder_nektar_wake.mat). The download script checks that the MATLAB file can be opened and contains the expected numeric variables (`X_star`, `t`, `U_star`, and `p_star`) before saving it as `data/raw/cylinder_nektar_wake.mat`. Raw data are excluded from Git.
+
+Install the project dependencies and run the scripts from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python src/download_data.py
+python src/inspect_data.py
+```
+
+The inspection script reports variable names, shapes, data types, NaN and infinite-value counts, and basic statistics over finite numeric values. It reports values read from the downloaded file; it does not create, alter, or infer data. If download or validation fails, the downloader reports an error and does not replace the destination with an unvalidated file.
 
 ## Technologies to Be Used
 
@@ -61,7 +75,9 @@ AeroTwin/
 ├── docs/
 │   └── pinn_research.md # Introductory PINN research notes
 ├── notebooks/           # Exploratory notebooks
-├── src/                 # Project source code
+├── src/
+│   ├── download_data.py # Download and validate the benchmark data
+│   └── inspect_data.py  # Inspect downloaded arrays and statistics
 ├── results/             # Evaluation outputs
 ├── visualizations/      # Generated figures
 ├── .gitignore
@@ -71,12 +87,12 @@ AeroTwin/
 
 ## Project Status
 
-**Current phase: Commit 1 — Project Initialization**
+**Current phase: Phase 2 — Dataset Collection and Inspection**
 
 - [x] Establish project documentation and directory structure.
-- [x] Record an introductory PINN research overview.
-- [ ] Select and formulate the aerodynamic flow problem.
-- [ ] Identify or prepare reference data.
+- [x] Select the cylinder-wake benchmark dataset.
+- [x] Download and inspect the dataset.
+- [ ] Complete the aerodynamic problem formulation.
 - [ ] Implement and evaluate a PINN.
 
-No neural network has been implemented, no dataset has been downloaded, and no results have been generated.
+No neural network has been implemented and no results have been generated.
