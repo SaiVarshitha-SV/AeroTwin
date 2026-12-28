@@ -1,85 +1,199 @@
-# AeroTwin: Physics-Informed Neural Networks for Aerodynamic Flow
+# AeroTwin: Physics-Informed Neural Networks for Turbine Heat Transfer
 
 ## Introduction
 
-AeroTwin is a project to investigate Physics-Informed Neural Networks (PINNs) for modeling aerodynamic flow. PINNs combine data-driven learning with governing physical equations, offering a way to explore flow fields when measurements or conventional simulation data are limited.
+AeroTwin explores Physics-Informed Neural Networks (PINNs) for modeling heat transfer in turbine blades. PINNs combine data-driven learning with governing physical equations to investigate temperature and thermal behavior under physical constraints.
 
-This repository explores Physics-Informed Neural Networks (PINNs) for 2D incompressible airflow around a circular cylinder. The current phase collects and inspects the cylinder-wake benchmark data used in the original PINNs research. It does not contain a trained neural network or experimental results.
+The current phase focuses on collecting, processing, and inspecting the LS-94 Film Cooled High Pressure Turbine Cascade dataset. Experimental thermal measurements and blade geometry are being prepared for subsequent PINN formulation and development.
 
 ## Problem Statement
 
-Aerodynamic flow is governed by nonlinear conservation laws, including the Navier–Stokes equations. Conventional computational fluid dynamics can require substantial computational resources, while purely data-driven models may need large labeled datasets and may not respect physical constraints. This project will explore whether incorporating governing equations and boundary conditions into a neural-network training objective can provide useful aerodynamic flow predictions with limited data.
+Heat transfer in turbine blades is important for understanding thermal loading and blade cooling. Conventional computational methods can require substantial computational resources, while purely data-driven models may not enforce physical constraints.
+
+This project investigates the potential of PINNs to incorporate heat-transfer governing equations and experimental measurements into a neural-network training process.
 
 ## Project Objectives
 
-- Review PINN concepts and their use in fluid mechanics.
-- Define an aerodynamic flow problem, its governing equations, boundary conditions, and assumptions.
-- Develop a PINN model for the selected problem in a later phase.
-- Evaluate predictions against suitable reference data or simulations when available.
-- Document methodology, limitations, and results transparently.
+- Study PINNs and their applications in heat-transfer modeling.
+- Collect and inspect real turbine thermal measurement data.
+- Understand turbine blade geometry and available thermal parameters.
+- Formulate appropriate heat-transfer equations and boundary conditions.
+- Develop a PINN model in a later phase.
+- Evaluate model predictions against suitable reference measurements.
 
 ## Project Scope
 
-The planned work focuses on 2D incompressible flow around a circular cylinder. The selected benchmark provides reference flow data for the cylinder wake; subsequent model work must still document its governing equations, boundary conditions, assumptions, and evaluation measures. The project will not claim general-purpose replacement of CFD solvers. No PINN model or results are present.
+The current scope focuses on thermal measurements from the LS-94 turbine cascade database.
 
-## Proposed Methodology
+The dataset provides blade surface distance, wall temperature, and heat-transfer coefficient measurements for the suction and pressure sides.
 
-1. Review PINN and aerodynamic-flow literature and select a specific problem.
-2. Formulate the governing equations, nondimensionalization (if appropriate), geometry, initial/boundary conditions, and assumptions.
-3. Identify an appropriate reference source and define data handling and evaluation measures.
-4. Implement a neural network whose training objective incorporates equation residuals and applicable boundary, initial, and data constraints.
-5. Train and validate the model; compare its predictions to reference values using pre-defined measures.
-6. Record findings, limitations, and reproducible steps in the project documentation.
+The available measurements do not directly provide a complete three-dimensional transient temperature field. Therefore, the final PINN domain, dimensionality, and assumptions must be defined based on the available geometry, measurements, and physical boundary conditions.
+
+The earlier cylinder-wake benchmark is retained as historical exploratory work and is not the current thermal modeling dataset.
+
+## Dataset Collection and Processing
+
+### LS-94 Dataset
+
+**Dataset:** LS-94 Film Cooled High Pressure Turbine Cascade Test Case Database.
+
+**Source:** https://doi.org/10.5281/zenodo.18932994
+
+The dataset was downloaded from the public research repository and extracted into:
+
+`data/raw/LS94/`
+
+The extracted directory contains:
+
+- Geometry files
+- Aerodynamic measurement files
+- Heat-transfer measurement files
+- Dataset documentation
+
+### Thermal Data Processing
+
+The heat-transfer measurement files were processed using Python scripts.
+
+The processing extracted:
+
+- Test identifier
+- Blade side (suction or pressure)
+- Surface distance (mm)
+- Wall temperature (K)
+- Heat-transfer coefficient (W/m²K)
+
+### Processing Results
+
+- Experimental test files processed: 94
+- Total thermal measurements extracted: 3,948
+- Suction-side measurements: 2,350
+- Pressure-side measurements: 1,598
+- Missing values in processed measurement columns: 0
+
+Generated files:
+
+- `LS94_all_thermal_measurements.csv`
+- `LS94_file_summary.csv`
+- `TF010213_thermal_measurements.csv`
+
+## Thermal Dataset Quality Assessment
+
+The processed measurements were checked for missing values and unusual heat-transfer values.
+
+- Missing values in processed thermal measurements: 0
+- Negative heat-transfer measurements identified: 4
+- Test files with missing P1 pressure values: 13
+
+All original experimental measurements are preserved.
+
+The four negative heat-transfer values have been retained for further investigation. Their physical interpretation has not yet been established.
+
+Thirteen test files contain `NaN` in the P1 [Pa] test-condition parameter. These values have not been artificially imputed.
+
+Additional quality reports:
+
+- `LS94_negative_measurements.csv`
+- `LS94_test_condition_issues.csv`
+
+## Blade Geometry Analysis
+
+The LS-94 geometry dataset was inspected using the `coordinates_LS94.xlsx` workbook.
+
+### Blade Profile
+
+- Staggered profile coordinates: 403 points.
+- X-Y profile coordinates: 403 points.
+- Point numbering matches between both representations.
+- Mean segment lengths match between both representations (approximately 0.37532 coordinate units).
+- A rigid transformation consisting of approximately -55° rotation and translation was verified.
+- Maximum alignment error: approximately 2.18 × 10⁻¹⁴.
+
+### Cooling System Geometry
+
+Six cooling-system reference locations were extracted:
+
+- Suction-side first row.
+- Suction-side second row.
+- Suction-side feeding chamber.
+- Pressure-side first row.
+- Pressure-side second row.
+- Pressure-side feeding chamber.
+
+The first five points match the blade-profile transformation to numerical precision.
+
+The pressure-side feeding chamber has an alignment discrepancy of approximately 0.63024 coordinate units and requires further investigation. The reason for this discrepancy has not yet been established.
+
+All original coordinates are retained without modification.
+
+### Generated Geometry Outputs
+
+- `LS94_geometry_quality_report.csv`
+- `blade_geometry_alignment.png`
+- `profile_coordinates_staggered.png`
+- `profile_coordinates_x-y.png`
+
+The geometry analysis does not establish a complete three-dimensional cooling-passage model.
+
+## Proposed PINN Methodology
+
+1. Study the available turbine blade geometry and thermal measurements.
+2. Define the heat-transfer governing equation and its assumptions.
+3. Identify suitable initial and boundary conditions.
+4. Prepare experimental measurement and physics-based collocation data.
+5. Develop a neural network using PyTorch.
+6. Incorporate physical equation residuals into the training objective.
+7. Train and evaluate the model using suitable reference measurements.
+8. Document results, limitations, and validation measures.
 
 These are planned steps, not completed experiments.
 
-## Dataset Download and Inspection
-
-The project uses the cylinder-wake benchmark file from the original [PINNs research repository](https://raw.githubusercontent.com/maziarraissi/PINNs/master/main/Data/cylinder_nektar_wake.mat). The download script checks that the MATLAB file can be opened and contains the expected numeric variables (`X_star`, `t`, `U_star`, and `p_star`) before saving it as `data/raw/cylinder_nektar_wake.mat`. Raw data are excluded from Git.
-
-Install the project dependencies and run the scripts from the repository root:
-
-```bash
-python -m pip install -r requirements.txt
-python src/download_data.py
-python src/inspect_data.py
-```
-
-The inspection script reports variable names, shapes, data types, NaN and infinite-value counts, and basic statistics over finite numeric values. It reports values read from the downloaded file; it does not create, alter, or infer data. If download or validation fails, the downloader reports an error and does not replace the destination with an unvalidated file.
-
-## Technologies to Be Used
+## Technologies
 
 - Python
-- PyTorch for differentiable neural-network and automatic-differentiation operations
-- NumPy and SciPy for numerical operations
-- pandas for tabular data handling
-- Matplotlib for visualization
-- Jupyter for exploratory research and analysis
-
-## Expected Outcomes
-
-- A documented PINN formulation for a selected aerodynamic flow problem.
-- Reproducible model code, once implementation begins.
-- Validation and comparison against an identified reference, if suitable data are available.
-- Visualizations and a discussion of results, assumptions, and limitations.
-
-No accuracy, performance, or scientific outcome is asserted at this stage.
+- PyTorch
+- NumPy
+- SciPy
+- pandas
+- Matplotlib
+- Jupyter Notebook
 
 ## Project Folder Structure
 
 ```text
 AeroTwin/
 ├── data/
-│   ├── raw/             # Original datasets (kept out of version control)
-│   └── processed/       # Prepared data
+│   ├── raw/
+│   │   └── LS94/
+│   └── processed/
+│       ├── LS94_all_thermal_measurements.csv
+│       ├── LS94_file_summary.csv
+│       ├── LS94_geometry_quality_report.csv
+│       ├── LS94_negative_measurements.csv
+│       ├── LS94_test_condition_issues.csv
+│       └── TF010213_thermal_measurements.csv
 ├── docs/
-│   └── pinn_research.md # Introductory PINN research notes
-├── notebooks/           # Exploratory notebooks
+├── notebooks/
 ├── src/
-│   ├── download_data.py # Download and validate the benchmark data
-│   └── inspect_data.py  # Inspect downloaded arrays and statistics
-├── results/             # Evaluation outputs
-├── visualizations/      # Generated figures
+│   ├── download_data.py
+│   ├── inspect_data.py
+│   ├── inspect_thermal_data.py
+│   ├── process_all_thermal_data.py
+│   ├── check_thermal_quality.py
+│   ├── inspect_geometry.py
+│   ├── plot_blade_geometry.py
+│   ├── validate_blade_geometry.py
+│   ├── compare_blade_coordinates.py
+│   ├── analyze_coordinate_transform.py
+│   ├── verify_coordinate_alignment.py
+│   ├── validate_cooling_coordinates.py
+│   ├── analyze_cooling_transform.py
+│   ├── check_cooling_point_errors.py
+│   ├── validate_cooling_transform_without_point6.py
+│   └── export_geometry_quality_report.py
+├── visualizations/
+│   ├── blade_geometry_alignment.png
+│   ├── profile_coordinates_staggered.png
+│   └── profile_coordinates_x-y.png
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -87,12 +201,19 @@ AeroTwin/
 
 ## Project Status
 
-**Current phase: Phase 2 — Dataset Collection and Inspection**
+**Current phase: LS-94 Thermal Dataset Processing and Blade Geometry Analysis**
 
-- [x] Establish project documentation and directory structure.
-- [x] Select the cylinder-wake benchmark dataset.
-- [x] Download and inspect the dataset.
-- [ ] Complete the aerodynamic problem formulation.
-- [ ] Implement and evaluate a PINN.
+- [x] Establish project structure and documentation.
+- [x] Download and inspect the LS-94 dataset.
+- [x] Extract thermal measurements from 94 test files.
+- [x] Generate processed thermal CSV files.
+- [x] Identify negative heat-transfer measurements.
+- [x] Identify missing test-condition values.
+- [x] Inspect and validate blade profile coordinates.
+- [x] Investigate cooling-system reference coordinates.
+- [ ] Resolve cooling-system coordinate discrepancy.
+- [ ] Define the heat-transfer PINN formulation.
+- [ ] Implement the PINN model.
+- [ ] Train and evaluate the model.
 
-No neural network has been implemented and no results have been generated.
+No trained PINN model or model evaluation results are claimed at this stage.

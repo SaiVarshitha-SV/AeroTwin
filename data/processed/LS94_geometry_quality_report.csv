@@ -1,0 +1,8 @@
+component,check,result,status
+Blade profile,Point count,403,Passed
+Blade profile,Point numbering,403 matching points,Passed
+Blade profile,Rigid transformation,Rotation -55 degrees and translation,Passed
+Blade profile,Maximum alignment error,2.1774e-14,Passed
+Cooling system,Reference point count,6,Passed
+Cooling system,First five point alignment,Approximately zero error,Passed
+Cooling system,Pressure feeding chamber alignment,0.6302418787,Needs investigation

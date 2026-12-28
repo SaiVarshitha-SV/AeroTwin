@@ -1,0 +1,5 @@
+test_id,side,distance_mm,wall_temperature_K,heat_transfer_W_m2K
+TF110113.007,suction,53.7,292.3,-10.06
+TF150113.005,suction,33.26,289.9,-492.73
+TF201212.004,suction,50.29,293.0,-24.42
+TF210113.004,suction,60.51,291.3,-64.05
