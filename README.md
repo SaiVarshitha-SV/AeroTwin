@@ -4,7 +4,7 @@
 
 AeroTwin explores Physics-Informed Neural Networks (PINNs) for modeling heat transfer in turbine blades. PINNs combine data-driven learning with governing physical equations to investigate temperature and thermal behavior under physical constraints.
 
-The current phase focuses on collecting, processing, and inspecting the LS-94 Film Cooled High Pressure Turbine Cascade dataset. Experimental thermal measurements and blade geometry are being prepared for subsequent PINN formulation and development.
+The current phase focuses on collecting, processing, analyzing, and inspecting the LS-94 Film Cooled High Pressure Turbine Cascade dataset. Experimental thermal measurements and blade geometry are being prepared for subsequent PINN formulation and development.
 
 ## Problem Statement
 
@@ -17,6 +17,7 @@ This project investigates the potential of PINNs to incorporate heat-transfer go
 - Study PINNs and their applications in heat-transfer modeling.
 - Collect and inspect real turbine thermal measurement data.
 - Understand turbine blade geometry and available thermal parameters.
+- Analyze thermal distributions across blade surfaces.
 - Formulate appropriate heat-transfer equations and boundary conditions.
 - Develop a PINN model in a later phase.
 - Evaluate model predictions against suitable reference measurements.
@@ -68,7 +69,7 @@ The processing extracted:
 - Total thermal measurements extracted: 3,948
 - Suction-side measurements: 2,350
 - Pressure-side measurements: 1,598
-- Missing values in processed measurement columns: 0
+- Missing values in processed thermal measurement columns: 0
 
 Generated files:
 
@@ -94,6 +95,75 @@ Additional quality reports:
 
 - `LS94_negative_measurements.csv`
 - `LS94_test_condition_issues.csv`
+
+## Thermal Distribution and Distance-Based Analysis
+
+The processed LS-94 thermal measurements were further analyzed to investigate heat-transfer and wall-temperature distributions across the pressure and suction sides of the turbine blade.
+
+### Thermal Distribution Analysis
+
+Statistical comparisons were performed for both blade sides.
+
+| Parameter | Pressure Side | Suction Side |
+|---|---:|---:|
+| Measurements | 1,598 | 2,350 |
+| Experimental tests | 94 | 94 |
+| Mean wall temperature (K) | 292.531 | 292.265 |
+| Median wall temperature (K) | 292.4 | 292.1 |
+| Mean heat transfer (W/m²K) | 572.006 | 702.279 |
+| Median heat transfer (W/m²K) | 539.14 | 713.05 |
+
+Three visualizations were generated:
+
+- Heat-transfer distribution by blade side.
+- Wall-temperature distribution by blade side.
+- Heat-transfer measurements against blade surface distance.
+
+### Distance-Based Heat Transfer Analysis
+
+Blade surface distance was divided into 10 mm intervals. Statistical summaries were calculated separately for the pressure and suction sides.
+
+The analysis includes:
+
+- Measurement count in each distance interval.
+- Number of unique experimental tests represented.
+- Mean heat-transfer coefficient.
+- Median heat-transfer coefficient.
+- Standard deviation of heat-transfer coefficient.
+
+**Validation results:**
+
+- Populated distance intervals: 16 across both blade sides.
+- Total measurements accounted for: 3,948.
+- All 94 experimental tests represented in every populated distance interval.
+- Missing values in the generated distance summary: 0.
+
+**Observed correlation:**
+
+- Pressure side: +0.375.
+- Suction side: -0.114.
+
+These values represent the Pearson correlation between blade surface distance and heat-transfer coefficient.
+
+The results are descriptive comparisons of combined experimental measurements. They do not establish a causal relationship because experimental conditions may differ between tests.
+
+### Generated Thermal Analysis Outputs
+
+**Processed summaries:**
+
+- `LS94_side_thermal_summary.csv`
+- `LS94_heat_transfer_by_distance.csv`
+
+**Visualizations:**
+
+- `heat_transfer_by_side.png`
+- `wall_temperature_by_side.png`
+- `heat_transfer_vs_distance.png`
+
+**Analysis scripts:**
+
+- `analyze_thermal_distribution.py`
+- `analyze_heat_transfer_by_distance.py`
 
 ## Blade Geometry Analysis
 
@@ -170,6 +240,8 @@ AeroTwin/
 │       ├── LS94_geometry_quality_report.csv
 │       ├── LS94_negative_measurements.csv
 │       ├── LS94_test_condition_issues.csv
+│       ├── LS94_side_thermal_summary.csv
+│       ├── LS94_heat_transfer_by_distance.csv
 │       └── TF010213_thermal_measurements.csv
 ├── docs/
 ├── notebooks/
@@ -179,6 +251,8 @@ AeroTwin/
 │   ├── inspect_thermal_data.py
 │   ├── process_all_thermal_data.py
 │   ├── check_thermal_quality.py
+│   ├── analyze_thermal_distribution.py
+│   ├── analyze_heat_transfer_by_distance.py
 │   ├── inspect_geometry.py
 │   ├── plot_blade_geometry.py
 │   ├── validate_blade_geometry.py
@@ -193,7 +267,10 @@ AeroTwin/
 ├── visualizations/
 │   ├── blade_geometry_alignment.png
 │   ├── profile_coordinates_staggered.png
-│   └── profile_coordinates_x-y.png
+│   ├── profile_coordinates_x-y.png
+│   ├── heat_transfer_by_side.png
+│   ├── wall_temperature_by_side.png
+│   └── heat_transfer_vs_distance.png
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -201,7 +278,7 @@ AeroTwin/
 
 ## Project Status
 
-**Current phase: LS-94 Thermal Dataset Processing and Blade Geometry Analysis**
+**Current phase: LS-94 Thermal Dataset Processing, Thermal Distribution Analysis and Blade Geometry Analysis**
 
 - [x] Establish project structure and documentation.
 - [x] Download and inspect the LS-94 dataset.
@@ -211,6 +288,10 @@ AeroTwin/
 - [x] Identify missing test-condition values.
 - [x] Inspect and validate blade profile coordinates.
 - [x] Investigate cooling-system reference coordinates.
+- [x] Analyze thermal distributions across pressure and suction sides.
+- [x] Analyze heat-transfer variation across blade surface distance.
+- [x] Validate distance-based summaries across all 94 experimental tests.
+- [x] Generate thermal distribution visualizations.
 - [ ] Resolve cooling-system coordinate discrepancy.
 - [ ] Define the heat-transfer PINN formulation.
 - [ ] Implement the PINN model.

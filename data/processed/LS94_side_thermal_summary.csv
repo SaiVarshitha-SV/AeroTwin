@@ -1,0 +1,3 @@
+side,measurement_count,test_count,mean_wall_temperature_K,median_wall_temperature_K,mean_heat_transfer,median_heat_transfer,min_heat_transfer,max_heat_transfer
+pressure,1598,94,292.531,292.4,572.006,539.14,3.16,1428.66
+suction,2350,94,292.265,292.1,702.279,713.05,-492.73,1224.48
